@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Revision Station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: bright, clear, confident for Year 9
+   IDEA a physics revision station: each panel a bench you work at
+   PICTURE a live Sankey diagram of a real device with its efficiency sum
+   COLOUR white ground, vermilion energy band, sunflower for useful energy, slate for wasted
+   TYPE Lexend 700 display + Lexend 400 text (made for readability)
+   LAYOUT title band over full-width Sankey bench; sections stack; phone = title, Sankey, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#17181f,#f1f1f4);--soft:light-dark(#5a5d6b,#b4b7c4);--hot:light-dark(#ff5d3a,#e8512f);--hotink:#1a0d08;--sun:light-dark(#f5a300,#ffc23d);--waste:light-dark(#8b90a3,#6f7488);--panel:light-dark(#fff3ee,#1e1f27);--line:light-dark(#f1d6cc,#33343f);--good:light-dark(#1d8a4b,#43c07a);--bad:light-dark(#c42b1c,#ff7262);--amb:light-dark(#d98a00,#ffbf3d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+h3{font-size:19px}
+p{margin:.4em 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--hot);color:var(--hotink)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.top p{font-size:17px;max-width:46ch}
+.test{background:var(--hotink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 14px;border-radius:99px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+.lead{color:var(--soft);max-width:68ch;margin-bottom:20px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font-weight:600;cursor:pointer}
+button:hover{background:var(--panel)}
+button.on,button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.panel{background:var(--panel);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bench{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:600 14px Lexend,sans-serif;fill:var(--ink)}
+.sum{font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1;margin:6px 0 10px}
+.calc{font-size:17px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.key{list-style:none;padding:0;margin:12px 0}
+.key li{display:flex;gap:10px;align-items:center;padding:4px 0}
+.sw{width:16px;height:16px;border-radius:4px;flex:none}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.eq{background:var(--panel);border-radius:16px;padding:18px}
+.eq .f{font-size:24px;font-weight:700;margin:6px 0}
+.eq small{display:block;color:var(--soft);font-size:14px}
+.hidden .f,.hidden .r{filter:blur(9px);cursor:pointer;user-select:none}
+.r{font-size:15px;margin-top:6px}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:16px}
+.u{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.u b{font-size:22px;display:block}
+.u span{font-size:14px;color:var(--soft)}
+.card{min-height:230px;border-radius:20px;background:var(--hot);color:var(--hotink);display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;font-size:clamp(20px,2.6vw,28px);font-weight:600;transition:transform .35s}
+.card.back{background:var(--ink);color:var(--bg);font-size:clamp(17px,2vw,21px);font-weight:500}
+.card.flip{transform:rotateY(180deg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.q{font-size:19px;font-weight:500;margin:10px 0 14px;min-height:3em}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--bg);display:none}
+.fb.show{display:block}
+.ok{color:var(--good);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.chain span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:14px;font-weight:500}
+.chain i{font-style:normal;color:var(--hot);font-weight:700}
+.gen h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--sun);color:#1a1200}
+.tag.nr{background:var(--waste);color:#fff}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:15px}
+.pc ul{margin:4px 0;padding-left:18px}
+.mcq{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.mcq button{text-align:left;border-color:var(--line)}
+.mcq button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--bg))}
+.mcq button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.score{font-size:15px;color:var(--soft);white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rag{display:flex;gap:6px}
+.rag button{min-width:44px;padding:6px 10px;border-color:var(--line);font-size:14px}
+.rag button.r.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.rag button.a.on{background:var(--amb);border-color:var(--amb);color:#1a1200}
+.rag button.g.on{background:var(--good);border-color:var(--good);color:#fff}
+.alt{background:var(--panel)}
+.alt .eq,.alt .panel{background:var(--bg)}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pc{grid-template-columns:minmax(0,1fr)}table{font-size:14px}td,th{padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<div>
+<h1>Energy, work and power</h1>
+<p>Year 9 revision station for Edexcel IGCSE Physics, Topic 4. Work through every section, then rate yourself at the end.</p>
+</div>
+<div class="test">Be ready for the test!</div>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#sankey">Sankey &amp; efficiency</a><a href="#stores">Stores &amp; transfers</a><a href="#equations">Equations &amp; units</a><a href="#practice">Calculation practice</a><a href="#generation">Generating electricity</a><a href="#quiz">Quick quiz</a><a href="#checklist">My checklist</a>
+</div></nav>
+
+<section class="band" id="sankey">
+<div class="wrap">
+<h2>Where does the energy go?</h2>
+<p class="lead">Pick a device. The arrow widths are drawn to scale: wide arrow, lots of energy. Energy is never destroyed, so every arrow out adds up to the arrow in.</p>
+<div class="row" id="devs" style="margin-bottom:16px"></div>
+<div class="bench">
+<div class="panel fig"><svg id="sk" role="img" aria-label="Sankey diagram"></svg></div>
+<div class="panel">
+<h3 id="dname"></h3>
+<ul class="key" id="dkey"></ul>
+<div class="row" style="justify-content:space-between"><span style="font-weight:600">Efficiency</span><button id="hide">Hide answer</button></div>
+<div id="ans"><div class="sum" id="eff"></div><div class="calc" id="ecalc"></div></div>
+<p style="font-size:15px;color:var(--soft);margin-top:12px">Wasted energy spreads out into the surroundings, heating them. We say it is <b>dissipated</b>.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="stores">
+<div class="wrap two">
+<div>
+<h2>Stores and transfers</h2>
+<p class="lead">Energy sits in <b>stores</b>. It moves between stores by four <b>transfers</b>. Tap the card to flip it, then say the answer out loud before you check.</p>
+<div class="units" style="margin-top:0">
+<div class="u"><b>8 stores</b><span>chemical, kinetic, gravitational, elastic, thermal, magnetic, electrostatic, nuclear</span></div>
+<div class="u"><b>4 transfers</b><span>mechanically, electrically, by heating, by radiation (light and sound)</span></div>
+</div>
+<p style="margin-top:16px"><b>Conservation of energy:</b> energy cannot be created or destroyed, only transferred from one store to another.</p>
+</div>
+<div>
+<div class="card" id="fc" tabindex="0" role="button" aria-live="polite"></div>
+<div class="row" style="margin-top:12px;justify-content:space-between">
+<div class="row"><button id="fprev">Previous</button><button id="fnext" class="main">Next card</button></div>
+<button id="fshuf">Shuffle</button>
+</div>
+<p class="score" id="fcount" style="margin-top:8px"></p>
+</div>
+</div>
+</section>
+
+<section class="band" id="equations">
+<div class="wrap">
+<h2>Equations to know and use</h2>
+<p class="lead">You must recall all five equations in the test. Press Cover to blur them, then tap one to check you remembered it.</p>
+<div class="row" style="margin-bottom:16px"><button id="cover">Cover the equations</button></div>
+<div class="grid" id="eqs"></div>
+<h3 style="margin-top:32px">Units</h3>
+<div class="units" id="units"></div>
+<h3 style="margin-top:32px">Prefixes</h3>
+<div class="units" id="pre"></div>
+</div>
+</section>
+
+<section class="band alt" id="practice">
+<div class="wrap two">
+<div>
+<h2>Calculation practice</h2>
+<p class="lead">Endless questions. Write the equation, substitute, then type your answer. Use g = 10 N/kg. For tiny or huge numbers you can type 4.5e-6 or 4.5x10^-6.</p>
+<div class="row"><label for="ptype" style="font-weight:600">Topic</label><select id="ptype"><option value="all">Mixed</option><option value="work">Work done</option><option value="gpe">GPE</option><option value="ke">Kinetic energy</option><option value="power">Power</option><option value="eff">Efficiency</option><option value="cons">GPE to KE</option><option value="pre">Prefixes</option></select></div>
+<p class="score" id="pscore" style="margin-top:12px">Score 0 / 0</p>
+</div>
+<div class="panel">
+<div class="q" id="pq"></div>
+<form id="pform" class="row"><input id="pin" inputmode="decimal" autocomplete="off" aria-label="Your answer" style="flex:1 1 140px"><span id="punit" style="font-weight:600;white-space:nowrap"></span><button class="main">Check</button></form>
+<div class="fb" id="pfb"></div>
+<div class="row" style="margin-top:12px"><button id="pnext">New question</button><button id="pshow">Show working</button></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="generation">
+<div class="wrap">
+<h2>Generating electricity</h2>
+<p class="lead">Most power stations end the same way: something turns a turbine, the turbine turns a generator. Learn each chain of stores and one advantage and disadvantage for each.</p>
+<div class="grid" id="gens"></div>
+</div>
+</section>
+
+<section class="band alt" id="quiz">
+<div class="wrap" style="max-width:860px">
+<h2>Quick quiz</h2>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><span class="score" id="qnum"></span><span class="score" id="qscore"></span></div>
+<div class="q" id="qq"></div>
+<div class="mcq" id="qopts"></div>
+<div class="fb" id="qfb"></div>
+<div class="row" style="margin-top:12px"><button id="qnext" class="main">Next question</button><button id="qrestart">Restart</button></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="checklist">
+<div class="wrap" style="max-width:960px">
+<h2>How confident am I?</h2>
+<p class="lead">Rate every spec point red, amber or green. Revise your reds first. Your ratings are kept on this device.</p>
+<div class="scroll"><table><thead><tr><th>Spec</th><th>I can…</th><th>Rating</th></tr></thead><tbody id="ck"></tbody></table></div>
+<p class="score" id="cksum" style="margin-top:12px"></p>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Based on Edexcel International GCSE Physics (4PH1) Topic 4. Device figures in the Sankey section are typical values for practice.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{const a=Math.abs(n);if(a!==0&&(a>=1e6||a<1e-3)){const [m,e]=n.toExponential(2).split('e');return `${+m} × 10^${+e}`}return String(+n.toPrecision(4))};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Sankey ---------- */
+const devices=[
+{n:'Filament lamp',i:['electrically',100],u:['light (radiation)',10],w:[['heating surroundings',90]]},
+{n:'LED lamp',i:['electrically',100],u:['light (radiation)',40],w:[['heating surroundings',60]]},
+{n:'Electric kettle',i:['electrically',2000],u:['thermal store of water',1800],w:[['heating kettle and air',150],['sound',50]]},
+{n:'Car engine',i:['chemical store of fuel',500],u:['kinetic store of car',125],w:[['heating engine and air',335],['sound',40]]},
+{n:'Electric motor',i:['electrically',400],u:['kinetic store of load',320],w:[['heating motor',60],['sound',20]]}];
+let dev=0,hidden=false;
+$('devs').innerHTML=devices.map((d,k)=>`<button data-k="${k}">${d.n}</button>`).join('');
+const sk=$('sk');
+const draw=()=>{
+const d=devices[dev],W=sk.clientWidth,H=sk.clientHeight;if(!W)return;
+const inp=d.i[1],T=Math.min(110,H*.34),k=T/inp,y0=44,x0=16,xs=W*.34,xe=W-24;
+const tu=Math.max(3,d.u[1]*k),ws=d.w.map(w=>Math.max(3,w[1]*k));
+const n=ws.length,sp=Math.max(Math.max(...ws)+18,78);
+let s=`<path d="M${x0} ${y0+T/2}H${xs}" stroke="var(--hot)" stroke-width="${T}" fill="none"/>`;
+s+=`<text x="${x0}" y="${y0-12}">${esc(inp)} J ${esc(d.i[0])}</text>`;
+s+=`<path d="M${xs-1} ${y0+tu/2}H${xe-16}" stroke="var(--sun)" stroke-width="${tu}" fill="none"/>`;
+s+=`<polygon points="${xe-16},${y0+tu/2-tu/2-8} ${xe},${y0+tu/2} ${xe-16},${y0+tu+8}" fill="var(--sun)"/>`;
+s+=`<text x="${xe}" y="${y0-12}" text-anchor="end">${esc(d.u[1])} J useful</text>`;
+let cum=tu;const yEnd=H-46;
+ws.forEach((t,i)=>{
+const yc=y0+cum+t/2,xt=Math.min(xs+40+(n-1-i)*sp+t/2,xe-60),r=Math.max(t,24);
+s+=`<path d="M${xs-1} ${yc}H${xt-r}Q${xt} ${yc} ${xt} ${yc+r}V${yEnd}" stroke="var(--waste)" stroke-width="${t}" fill="none"/>`;
+s+=`<polygon points="${xt-t/2-8},${yEnd} ${xt+t/2+8},${yEnd} ${xt},${yEnd+14}" fill="var(--waste)"/>`;
+s+=`<text x="${xt}" y="${H-10}" text-anchor="middle">${esc(d.w[i][1])} J</text>`;
+cum+=t});
+sk.innerHTML=s};
+const skro=new ResizeObserver(draw);skro.observe(sk);
+const showDev=()=>{
+const d=devices[dev],e=d.u[1]/d.i[1]*100;
+[...$('devs').children].forEach((b,k)=>b.classList.toggle('on',k===dev));
+$('dname').textContent=d.n;
+$('dkey').innerHTML=`<li><span class="sw" style="background:var(--hot)"></span>In: ${d.i[1]} J, ${esc(d.i[0])}</li><li><span class="sw" style="background:var(--sun)"></span>Useful: ${d.u[1]} J, ${esc(d.u[0])}</li>`+d.w.map(w=>`<li><span class="sw" style="background:var(--waste)"></span>Wasted: ${w[1]} J, ${esc(w[0])}</li>`).join('');
+$('eff').textContent=`${fmt(e)}%`;
+$('ecalc').textContent=`efficiency = useful ÷ total × 100% = ${d.u[1]} ÷ ${d.i[1]} × 100% = ${fmt(e)}%`;
+draw()};
+$('devs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dev=+b.dataset.k;showDev()}});
+$('hide').addEventListener('click',()=>{hidden=!hidden;$('ans').style.visibility=hidden?'hidden':'visible';$('hide').textContent=hidden?'Show answer':'Hide answer'});
+showDev();
+
+/* ---------- Flashcards ---------- */
+let deck=[
+['Chemical store','Energy in fuels, food and batteries. Released by chemical reactions.'],
+['Kinetic store','Energy of anything that is moving. More mass or more speed, more energy.'],
+['Gravitational store','Energy of an object raised up in a gravitational field.'],
+['Elastic store','Energy in something stretched, squashed or bent, like a spring.'],
+['Thermal store','Energy of a hot object. The hotter it is, the more energy.'],
+['Magnetic store','Energy of magnets that attract or repel each other.'],
+['Electrostatic store','Energy of electric charges that attract or repel.'],
+['Nuclear store','Energy in the nucleus of an atom. Released by fission or fusion.'],
+['Transfer: mechanically','A force moves something through a distance, e.g. pushing a trolley.'],
+['Transfer: electrically','A current flows, e.g. a battery powering a motor.'],
+['Transfer: by heating','From a hotter object to a cooler one, e.g. a hob heating a pan.'],
+['Transfer: by radiation','Waves carry the energy, e.g. light from the Sun, sound from a speaker.'],
+['Conservation of energy','Energy cannot be created or destroyed. It can only be transferred between stores.'],
+['Work done','Work done = force × distance moved in the direction of the force. Work done = energy transferred.'],
+['Power','The rate of transfer of energy, or rate of doing work. 1 W = 1 J/s.'],
+['Efficiency','The fraction of input energy that ends up as useful output. Never more than 100%.'],
+['Wasted energy','Energy that is not useful. It is usually dissipated, heating the surroundings.'],
+['A ball is dropped','Gravitational store goes down, kinetic store goes up. The energy is transferred mechanically.'],
+['A battery-powered torch','Chemical store of battery → electrically → light (radiation) and heating the surroundings.']];
+let fi=0,flipped=false;
+const card=()=>{const c=$('fc');c.classList.toggle('back',flipped);c.textContent=deck[fi][flipped?1:0];$('fcount').textContent=`Card ${fi+1} of ${deck.length}`};
+const flip=()=>{flipped=!flipped;card()};
+$('fc').addEventListener('click',flip);
+$('fc').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
+$('fnext').addEventListener('click',()=>{fi=(fi+1)%deck.length;flipped=false;card()});
+$('fprev').addEventListener('click',()=>{fi=(fi-1+deck.length)%deck.length;flipped=false;card()});
+$('fshuf').addEventListener('click',()=>{deck=deck.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);fi=0;flipped=false;card()});
+card();
+
+/* ---------- Equations & units ---------- */
+const eqs=[
+['Efficiency','efficiency = (useful energy output ÷ total energy input) × 100%','No unit, it is a percentage','Useful output = efficiency × total input ÷ 100','4.4'],
+['Work done','W = F × d','work done (J) = force (N) × distance (m)','F = W ÷ d    d = W ÷ F','4.11'],
+['Gravitational potential energy','GPE = m × g × h','GPE (J) = mass (kg) × g (N/kg) × height (m). g = 10 N/kg','m = GPE ÷ (g × h)    h = GPE ÷ (m × g)','4.13'],
+['Kinetic energy','KE = ½ × m × v²','KE (J) = ½ × mass (kg) × speed² (m/s)²','v = √(2 × KE ÷ m)    m = 2 × KE ÷ v²','4.14'],
+['Power','P = W ÷ t','power (W) = work done (J) ÷ time (s)','W = P × t    t = W ÷ P','4.17']];
+$('eqs').innerHTML=eqs.map(e=>`<div class="eq"><small>${e[4]} · ${e[0]}</small><div class="f">${e[1]}</div><small>${e[2]}</small><div class="r">Rearranged: ${e[3]}</div></div>`).join('');
+$('units').innerHTML=[['kg','kilogram','mass'],['J','joule','energy, work'],['m','metre','distance, height'],['m/s','metre/second','speed'],['m/s²','metre/second²','acceleration'],['N','newton','force'],['s','second','time'],['W','watt','power']].map(u=>`<div class="u"><b>${u[0]}</b>${u[1]}<br><span>${u[2]}</span></div>`).join('');
+$('pre').innerHTML=[['n','nano','× 10⁻⁹'],['μ','micro','× 10⁻⁶'],['m','milli','× 10⁻³'],['k','kilo','× 10³'],['M','mega','× 10⁶'],['G','giga','× 10⁹']].map(u=>`<div class="u"><b>${u[0]}</b>${u[1]}<br><span>${u[2]}</span></div>`).join('');
+let cov=false;
+$('cover').addEventListener('click',()=>{cov=!cov;document.querySelectorAll('.eq').forEach(x=>x.classList.toggle('hidden',cov));$('cover').textContent=cov?'Uncover all':'Cover the equations'});
+$('eqs').addEventListener('click',e=>{const q=e.target.closest('.eq');if(q)q.classList.remove('hidden')});
+
+/* ---------- Practice ---------- */
+const gm=m=>m<1?`${fmt(m*1000)} g`:`${fmt(m)} kg`;
+const gmw=m=>m<1?`m = ${fmt(m*1000)} g = ${fmt(m)} kg. `:'';
+const G={
+work:[()=>{const F=pick([20,45,120,250,600,1500]),d=pick([0.5,2,3.5,8,12,40]);return{q:`A crate is pushed with a force of ${F} N through a distance of ${d} m. How much work is done?`,a:F*d,u:'J',w:`W = F × d = ${F} × ${d} = ${fmt(F*d)} J`}},
+()=>{const F=pick([25,80,200,400,1200]),d=pick([2,4,5,15,30]),W=F*d;return{q:`${fmt(W)} J of work is done pulling a sledge ${d} m. What force was used?`,a:F,u:'N',w:`F = W ÷ d = ${fmt(W)} ÷ ${d} = ${F} N`}}],
+gpe:[()=>{const m=pick([0.2,0.5,2,5,60,1200]),h=pick([1.5,3,8,20,45]),E=m*10*h;return{q:`A ${gm(m)} object is lifted ${h} m. How much energy is transferred to its gravitational store?`,a:E,u:'J',w:`${gmw(m)}GPE = m × g × h = ${fmt(m)} × 10 × ${h} = ${fmt(E)} J`}},
+()=>{const m=pick([2,5,50,70]),h=pick([2,4,10,25]),E=m*10*h;return{q:`A ${m} kg climber gains ${fmt(E)} J of gravitational potential energy. How high did she climb?`,a:h,u:'m',w:`h = GPE ÷ (m × g) = ${fmt(E)} ÷ (${m} × 10) = ${h} m`}}],
+ke:[()=>{const m=pick([0.06,0.5,2,70,800,1200]),v=pick([2,4,5,10,15,20,30]),E=.5*m*v*v;return{q:`A ${gm(m)} object moves at ${v} m/s. What is its kinetic energy?`,a:E,u:'J',w:`${gmw(m)}KE = ½ × m × v² = 0.5 × ${fmt(m)} × ${v}² = ${fmt(E)} J`}},
+()=>{const m=pick([2,4,10,50,800]),v=pick([3,4,5,6,10,20]),E=.5*m*v*v;return{q:`A ${m} kg trolley has ${fmt(E)} J of kinetic energy. How fast is it moving?`,a:v,u:'m/s',w:`v² = 2 × KE ÷ m = 2 × ${fmt(E)} ÷ ${m} = ${fmt(v*v)}, so v = √${fmt(v*v)} = ${v} m/s`}}],
+power:[()=>{const E=pick([1.2,3,6,9,24,90]),t=pick([2,3,5,10,30,60]),P=E*1000/t;return{q:`A motor transfers ${E} kJ of energy in ${t} s. What is its power?`,a:P,u:'W',w:`E = ${E} kJ = ${fmt(E*1000)} J. P = W ÷ t = ${fmt(E*1000)} ÷ ${t} = ${fmt(P)} W`}},
+()=>{const P=pick([40,60,100,750,2000]),t=pick([10,30,60,120]);return{q:`A ${P} W device is switched on for ${t} s. How much energy does it transfer?`,a:P*t,u:'J',w:`W = P × t = ${P} × ${t} = ${fmt(P*t)} J`}}],
+eff:[()=>{const T=pick([50,100,200,400,2000,5000]),f=pick([.1,.15,.25,.4,.6,.75,.9]),U=T*f;return{q:`A machine is supplied with ${T} J and gives out ${fmt(U)} J of useful energy. What is its efficiency?`,a:f*100,u:'%',w:`efficiency = useful ÷ total × 100% = ${fmt(U)} ÷ ${T} × 100% = ${fmt(f*100)}%`}},
+()=>{const T=pick([200,500,1000,4000]),f=pick([.2,.3,.35,.8,.85]);return{q:`A device is ${fmt(f*100)}% efficient and is supplied with ${T} J. How much useful energy does it give out?`,a:T*f,u:'J',w:`useful = efficiency × total ÷ 100 = ${fmt(f*100)} × ${T} ÷ 100 = ${fmt(T*f)} J`}}],
+cons:[()=>{const h=pick([0.8,1.25,5,20,45]),v=Math.sqrt(20*h);return{q:`A ball is dropped from ${h} m. Ignoring air resistance, how fast is it moving just before it hits the ground?`,a:v,u:'m/s',w:`GPE lost = KE gained, so m × g × h = ½ × m × v². Mass cancels: v = √(2 × g × h) = √(2 × 10 × ${h}) = ${fmt(v)} m/s`}},
+()=>{const v=pick([2,4,6,10,14]),h=v*v/20;return{q:`A skateboarder rolls at ${v} m/s up a ramp. Ignoring friction, how high can she rise?`,a:h,u:'m',w:`½ × m × v² = m × g × h, so h = v² ÷ (2 × g) = ${v*v} ÷ 20 = ${fmt(h)} m`}}],
+pre:[()=>{const p=pick([['k',1e3,'J'],['M',1e6,'J'],['k',1e3,'W'],['M',1e6,'W'],['G',1e9,'W'],['m',1e-3,'J'],['μ',1e-6,'J'],['n',1e-9,'s']]),x=pick([2.5,4.5,12,0.6,350,7.2]),a=x*p[1];return{q:`Convert ${x} ${p[0]}${p[2]} into ${p[2]}.`,a,u:p[2],w:`${p[0]} means × ${fmt(p[1])}, so ${x} ${p[0]}${p[2]} = ${x} × ${fmt(p[1])} = ${fmt(a)} ${p[2]}`}}]};
+let cur,tries=0,right=0,done=false;
+const newQ=()=>{const t=$('ptype').value,pool=t==='all'?Object.values(G).flat():G[t];cur=pick(pool)();done=false;$('pq').textContent=cur.q;$('punit').textContent=cur.u;$('pin').value='';$('pfb').className='fb'};
+const parse=s=>{s=s.trim().replace(/\s/g,'').replace(/,/g,'').replace(/[x×*]10\^/i,'e');return s===''?NaN:Number(s)};
+$('pform').addEventListener('submit',e=>{e.preventDefault();const v=parse($('pin').value),fb=$('pfb');
+if(isNaN(v)){fb.innerHTML='Type a number first.';fb.className='fb show';return}
+const ok=Math.abs(v-cur.a)<=Math.abs(cur.a)*.02;
+if(!done){tries++;if(ok)right++;done=true}
+fb.innerHTML=(ok?'<span class="ok">Correct!</span> ':`<span class="no">Not quite.</span> The answer is ${esc(fmt(cur.a))} ${esc(cur.u)}. `)+esc(cur.w);fb.className='fb show';
+$('pscore').textContent=`Score ${right} / ${tries}`});
+$('pshow').addEventListener('click',()=>{$('pfb').textContent=cur.w;$('pfb').className='fb show'});
+$('pnext').addEventListener('click',newQ);$('ptype').addEventListener('change',newQ);
+newQ();
+
+/* ---------- Generation ---------- */
+const gens=[
+['Wind',1,['Kinetic store of moving air','Kinetic store of turbine','Electrically'],['No fuel to buy','No CO₂ while running'],['No electricity when the wind drops','Noisy, and some think turbines spoil the view']],
+['Water: hydroelectric, tidal, wave',1,['Gravitational store of water behind a dam','Kinetic store of water','Kinetic store of turbine','Electrically'],['Hydro is reliable and starts quickly','No CO₂ while running'],['Dams flood valleys and habitats','Expensive to build, few suitable places']],
+['Geothermal',1,['Thermal store of hot rocks','Thermal store of water (steam)','Kinetic store of turbine','Electrically'],['Reliable, works day and night','Very low CO₂'],['Only in volcanic areas','Drilling deep is expensive']],
+['Solar heating panels',1,['Radiation from the Sun','Thermal store of water in panels'],['Heats water for free, so less gas or electricity used','Cheap to run'],['Much less output in winter and on cloudy days','Nothing at night']],
+['Solar cells',1,['Radiation (light) from the Sun','Electrically'],['No moving parts, no CO₂','Good for remote places'],['No output at night','Low efficiency, so large areas are needed']],
+['Fossil fuels: coal, oil, gas',0,['Chemical store of fuel','Thermal store of water (steam)','Kinetic store of turbine','Electrically'],['Reliable, large output on demand','Gas stations start up quickly'],['Burning releases CO₂, causing climate change','Coal releases sulfur dioxide (acid rain); fuels will run out']],
+['Nuclear',0,['Nuclear store of uranium','Thermal store of water (steam)','Kinetic store of turbine','Electrically'],['Huge energy from a small mass of fuel','No CO₂ while running'],['Radioactive waste stays dangerous for thousands of years','Expensive to build and close down; risk of accidents']]];
+$('gens').innerHTML=gens.map(g=>`<div class="panel gen"><h3>${g[0]}<span class="tag ${g[1]?'':'nr'}">${g[1]?'Renewable':'Non-renewable'}</span></h3><div class="chain">${g[2].map(c=>`<span>${c}</span>`).join('<i>→</i>')}</div><div class="pc"><div><b class="ok">Advantages</b><ul>${g[3].map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b class="no">Disadvantages</b><ul>${g[4].map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`).join('');
+
+/* ---------- Quiz ---------- */
+const QZ=[
+['What is the unit of power?',['watt (W)','joule (J)','newton (N)','metre per second (m/s)'],0,'Power is energy per second: 1 W = 1 J/s.'],
+['Which of these is an energy store?',['Thermal','Radiation','Heating','Electrically'],0,'The other three are ways energy is transferred, not stores.'],
+['A ball falls with no air resistance. What happens to its energy?',['Gravitational store → kinetic store','Kinetic store → gravitational store','Chemical store → kinetic store','Energy is destroyed as it falls'],0,'GPE lost = KE gained. Energy is conserved.'],
+['How many watts is 3 MW?',['3 000 000 W','3000 W','0.003 W','3 000 000 000 W'],0,'M (mega) = × 10⁶.'],
+['A lamp is supplied with 60 J and gives out 12 J of light. What is its efficiency?',['20%','12%','48%','500%'],0,'12 ÷ 60 × 100% = 20%.'],
+['A 50 N force pushes a box 4 m. How much work is done?',['200 J','12.5 J','54 J','0.08 J'],0,'W = F × d = 50 × 4 = 200 J.'],
+['If a car doubles its speed, its kinetic energy…',['becomes 4 times bigger','doubles','stays the same','halves'],0,'KE = ½mv². Speed is squared, so 2² = 4.'],
+['Which energy resource is renewable?',['Geothermal','Coal','Natural gas','Nuclear'],0,'Geothermal heat is constantly replaced by the Earth.'],
+['A motor transfers 1200 J in 60 s. What is its power?',['20 W','72 000 W','1260 W','0.05 W'],0,'P = W ÷ t = 1200 ÷ 60 = 20 W.'],
+['What usually happens to wasted energy?',['It is dissipated, heating the surroundings','It is destroyed','It goes back into the battery','It becomes useful later'],0,'Energy cannot be destroyed; it spreads out and is hard to use.'],
+['How do solar cells transfer energy?',['Radiation (light) in, transferred electrically out','Chemical store to thermal store','Kinetic store of wind to electrically','Nuclear store to thermal store'],0,'Light hits the cell and a current flows.'],
+['Which method releases no CO₂ while running but makes long-lasting radioactive waste?',['Nuclear','Gas','Wind','Solar cells'],0,'Nuclear waste must be stored safely for thousands of years.'],
+['A 2 kg book is lifted 1.5 m. How much GPE does it gain? (g = 10 N/kg)',['30 J','3 J','15 J','300 J'],0,'GPE = m × g × h = 2 × 10 × 1.5 = 30 J.']];
+let order=[],qi=0,qs=0,qa=false;
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const showQ=()=>{if(qi>=order.length){$('qq').textContent=`Finished! You scored ${qs} out of ${order.length}.`;$('qopts').innerHTML='';$('qfb').className='fb';$('qnum').textContent='';return}
+const q=QZ[order[qi]];qa=false;$('qnum').textContent=`Question ${qi+1} of ${order.length}`;$('qscore').textContent=`Score ${qs}`;$('qq').textContent=q[0];
+$('qopts').innerHTML=shuffle(q[1].map((t,k)=>[t,k])).map(o=>`<button data-k="${o[1]}">${esc(o[0])}</button>`).join('');$('qfb').className='fb'};
+const startQ=()=>{order=shuffle(QZ.map((_,k)=>k));qi=0;qs=0;showQ()};
+$('qopts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||qa)return;qa=true;const q=QZ[order[qi]],ok=+b.dataset.k===q[2];if(ok)qs++;
+[...$('qopts').children].forEach(x=>{if(+x.dataset.k===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');
+$('qfb').innerHTML=(ok?'<span class="ok">Correct.</span> ':'<span class="no">Not this time.</span> ')+esc(q[3]);$('qfb').className='fb show';$('qscore').textContent=`Score ${qs}`});
+$('qnext').addEventListener('click',()=>{if(qi<order.length){qi++;showQ()}});$('qrestart').addEventListener('click',startQ);
+startQ();
+
+/* ---------- Checklist ---------- */
+const CK=[['Prefixes','use n, μ, m, k, M and G'],['4.1','use the units kg, J, m, m/s, m/s², N, s and W'],['4.2','describe energy transfers between the 8 stores, and the 4 ways energy is transferred'],['4.3','use the principle of conservation of energy'],['4.4','recall and use efficiency = useful output ÷ total input × 100%'],['4.5','explain energy transfers in devices and draw or read Sankey diagrams'],['4.11','recall and use work done = force × distance'],['4.12','know that work done = energy transferred'],['4.13','recall and use GPE = m × g × h'],['4.14','recall and use KE = ½ × m × v²'],['4.15','explain how GPE, KE and work are linked by conservation of energy'],['4.16','describe power as the rate of transferring energy or doing work'],['4.17','recall and use P = W ÷ t'],['4.18P','describe the energy transfers in generating electricity for each resource'],['4.19P','give advantages and disadvantages of renewable and non-renewable resources']];
+let rag={};try{rag=JSON.parse(localStorage.getItem('y9energyRAG')||'{}')}catch(e){rag={}}
+const drawCk=()=>{$('ck').innerHTML=CK.map((c,k)=>`<tr><td style="white-space:nowrap;font-weight:600">${c[0]}</td><td>${c[1]}</td><td><div class="rag">${['r','a','g'].map(x=>`<button class="${x}${rag[k]===x?' on':''}" data-k="${k}" data-v="${x}" aria-label="${{r:'Red',a:'Amber',g:'Green'}[x]}">${{r:'R',a:'A',g:'G'}[x]}</button>`).join('')}</div></td></tr>`).join('');
+const c={r:0,a:0,g:0};Object.values(rag).forEach(v=>c[v]++);$('cksum').textContent=`Green ${c.g} · Amber ${c.a} · Red ${c.r} · Not rated ${CK.length-c.r-c.a-c.g}`};
+$('ck').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;rag[k]=rag[k]===b.dataset.v?undefined:b.dataset.v;if(!rag[k])delete rag[k];try{localStorage.setItem('y9energyRAG',JSON.stringify(rag))}catch(e){}drawCk()});
+drawCk();
+}
+</script>
+</body>
+</html>
